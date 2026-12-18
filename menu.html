@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menümüz | LAST SUMMER</title>
+    <meta name="description" content="LAST SUMMER kafe menüsündeki kahveleri, içecekleri, yiyecekleri ve tatlıları keşfedin.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">LAST SUMMER<span>.</span></a>
+
+        <button class="menu-toggle" id="menuToggle">
+            ☰ Sayfalar
+        </button>
+
+        <nav id="anaNav">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="menu.html" class="aktif">Menü <span id="sepetSayisi" class="sepet-sayisi">0</span></a>
+            <a href="hakkimizda.html">Hakkımızda</a>
+            <a href="iletisim.html">İletişim</a>
+        </nav>
+
+        <button id="temaButonu" class="tema-butonu">
+            Koyu tema
+        </button>
+    </header>
+
+    <main>
+
+        <section class="sayfa-baslik">
+            <p class="ust-baslik">LEZZETLERİMİZ</p>
+            <h1>Menümüz</h1>
+            <p>Günün her saatine uygun küçük mutluluklar.</p>
+        </section>
+
+        <section class="sayfa-icerik">
+
+            <label for="urunArama">Menüde ara</label>
+
+            <input
+                type="search"
+                id="urunArama"
+                class="arama"
+                placeholder="Ürün adı veya açıklama yazın"
+            >
+
+            <div id="kategoriFiltreleri" class="filtreler">
+            </div>
+
+            <label class="vejetaryen-sec">
+                <input type="checkbox" id="vejetaryenFiltre">
+                Sadece vejetaryen ürünler
+            </label>
+
+            <p id="urunOzeti" class="urun-ozeti">
+                Ürünler yükleniyor...
+            </p>
+
+            <div class="menu-duzeni">
+
+                <section
+                    id="menuUrunleri"
+                    class="menu-urunleri"
+                    aria-label="Menü ürünleri"
+                >
+                    <p>Menü hazırlanıyor...</p>
+                </section>
+
+                <aside class="sepet-alani">
+
+                    <h2>
+                        Sepetim (<span id="sepetAdet">0</span>)
+                    </h2>
+
+                    <div id="sepetUrunleri">
+                        <p>Sepetiniz boş.</p>
+                    </div>
+
+                    <p class="sepet-toplam">
+                        Toplam:
+                        <strong id="sepetTutar">0 TL</strong>
+                    </p>
+
+                    <p id="sepetUyari" class="uyari" aria-live="polite"></p>
+
+                    <button id="sepetiBosalt" class="buton buton-acik">
+                        Sepeti boşalt
+                    </button>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="footer-icerik">
+
+            <div>
+                <h2>LAST SUMMER<span>.</span></h2>
+                <p>Alanya, Antalya</p>
+            </div>
+
+            <div>
+                <p>Her gün 09.00 – 23.00</p>
+                <p>info@lastsummer.com</p>
+            </div>
+
+        </div>
+
+        <p class="kimlik">
+            BPR103 Ödev 1 | Ad Soyad | Öğrenci No
+        </p>
+    </footer>
+
+    <script type="module" src="js/menu.js"></script>
+
+</body>
+</html>

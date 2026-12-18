@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İletişim ve Rezervasyon | LAST SUMMER</title>
+    <meta name="description" content="LAST SUMMER ile iletişime geçin ve masa rezervasyon talebinizi oluşturun.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">LAST SUMMER<span>.</span></a>
+
+        <button class="menu-toggle" id="menuToggle">
+            ☰ Sayfalar
+        </button>
+
+        <nav id="anaNav">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="menu.html">Menü <span id="sepetSayisi" class="sepet-sayisi">0</span></a>
+            <a href="hakkimizda.html">Hakkımızda</a>
+            <a href="iletisim.html" class="aktif">İletişim</a>
+        </nav>
+
+        <button id="temaButonu" class="tema-butonu">
+            Koyu tema
+        </button>
+    </header>
+
+    <main>
+
+        <section class="sayfa-baslik">
+            <p class="ust-baslik">BİZE ULAŞIN</p>
+            <h1>İletişim ve Rezervasyon</h1>
+            <p>Güzel bir masa için bize ulaşın.</p>
+        </section>
+
+        <section class="sayfa-icerik iletisim-duzeni">
+
+            <div class="iletisim-bilgi">
+
+                <h2>LAST SUMMER</h2>
+
+                <p>
+                    <strong>Adres:</strong>
+                    Alanya Sahil Yolu, Alanya / Antalya
+                </p>
+
+                <p>
+                    <strong>Telefon:</strong>
+                    <a href="tel:+902425550000">0242 555 00 00</a>
+                </p>
+
+                <p>
+                    <strong>E-posta:</strong>
+                    <a href="mailto:info@lastsummer.com">info@lastsummer.com</a>
+                </p>
+
+                <p>
+                    <strong>Çalışma saatleri:</strong>
+                    Her gün 09.00 – 23.00
+                </p>
+
+            </div>
+
+            <form id="rezervasyonFormu" class="form-alani">
+
+                <div id="formHatalari" aria-live="polite"></div>
+
+                <div class="form-grup">
+                    <label for="adSoyad">Ad Soyad</label>
+                    <input type="text" id="adSoyad" name="adSoyad" required>
+                </div>
+
+                <div class="form-grup">
+                    <label for="eposta">E-posta</label>
+                    <input type="email" id="eposta" name="eposta" required>
+                </div>
+
+                <div class="form-grup">
+                    <label for="tarih">Rezervasyon tarihi</label>
+                    <input type="date" id="tarih" name="tarih" required>
+                </div>
+
+                <div class="form-grup">
+                    <label for="kisiSayisi">Kişi sayısı (1-12)</label>
+                    <input
+                        type="number"
+                        id="kisiSayisi"
+                        name="kisiSayisi"
+                        min="1"
+                        max="12"
+                        step="1"
+                        required
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="not">Notunuz (isteğe bağlı)</label>
+                    <textarea id="not" name="not" maxlength="200"></textarea>
+                    <p><span id="karakterSayisi">0</span>/200</p>
+                </div>
+
+                <label class="onay">
+                    <input type="checkbox" id="izin" required>
+                    Kişisel verilerimin rezervasyon için kullanılmasını kabul ediyorum.
+                </label>
+
+                <button type="submit" class="buton buton-kahve">
+                    Rezervasyon talebi gönder
+                </button>
+
+                <p id="formMesaji" aria-live="polite"></p>
+
+            </form>
+
+        </section>
+
+        <section class="sayfa-icerik">
+
+            <h2>Son taleplerim</h2>
+
+            <div id="sonTalepler">
+                <p>Henüz bir rezervasyon talebiniz yok.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <div class="footer-icerik">
+
+            <div>
+                <h2>LAST SUMMER<span>.</span></h2>
+                <p>Alanya, Antalya</p>
+            </div>
+
+            <div>
+                <p>Her gün 09.00 – 23.00</p>
+                <p>info@lastsummer.com</p>
+            </div>
+
+        </div>
+
+        <p class="kimlik">
+            BPR103 Ödev 1 | Ad Soyad | Öğrenci No
+        </p>
+
+    </footer>
+
+    <script type="module" src="js/iletisim.js"></script>
+
+</body>
+</html>
