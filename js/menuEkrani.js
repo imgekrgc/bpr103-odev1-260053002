@@ -1,256 +1,149 @@
-
 // LAST SUMMER - Menü ekranı
-
 import { menu } from "./menuVerisi.js";
-import {
-    sepetiGetir,
-    sepeteEkle,
-    adetArtir,
-    adetAzalt,
-    urunuCikar,
-    sepetiBosalt,
-    sepetToplami
-} from "./sepet.js";
+import { sepeteEkle as yeniSepet, adetArtir as yeniArtir, adetAzalt as yeniAzalt,
+    urunuCikar as yeniCikar, sepetToplami as hesaplaToplam } from "./sepet.js";
 import { sepetSayisiniGuncelle } from "./ortak.js";
 
+const oku = (anahtar, varsayilan) => {
+    try { return JSON.parse(localStorage.getItem(anahtar)) ?? varsayilan; }
+    catch { return varsayilan; }
+};
+const kaydet = (anahtar, veri) => localStorage.setItem(anahtar, JSON.stringify(veri));
 const urunArama = document.getElementById("urunArama");
 const kategoriFiltreleri = document.getElementById("kategoriFiltreleri");
 const vejetaryenFiltre = document.getElementById("vejetaryenFiltre");
 const urunOzeti = document.getElementById("urunOzeti");
 const menuUrunleri = document.getElementById("menuUrunleri");
-
 const sepetAdet = document.getElementById("sepetAdet");
 const sepetUrunleri = document.getElementById("sepetUrunleri");
 const sepetTutar = document.getElementById("sepetTutar");
 const sepetUyari = document.getElementById("sepetUyari");
 const sepetiBosaltButonu = document.getElementById("sepetiBosalt");
 
+let sepet = oku("lastSummerSepet", []);
 let seciliKategori = localStorage.getItem("lastSummerKategori") || "Tümü";
+if (urunArama) urunArama.value = localStorage.getItem("lastSummerArama") || "";
+if (vejetaryenFiltre) vejetaryenFiltre.checked = localStorage.getItem("lastSummerVejetaryen") === "true";
 
-// Fiyatı TL biçiminde gösterir.
-function fiyatGoster(fiyat) {
-    return fiyat.toLocaleString("tr-TR") + " TL";
+const fiyatGoster = fiyat => fiyat.toLocaleString("tr-TR") + " TL";
+function sepetiKaydet() {
+    kaydet("lastSummerSepet", sepet);
+    sepetSayisiniGuncelle();
 }
-
-// Ürünleri ekranda gösterir.
+function kategoriButonlariniOlustur() {
+    if (!kategoriFiltreleri) return;
+    kategoriFiltreleri.textContent = "";
+    const kategoriler = ["Tümü", ...new Set(menu.map(urun => urun.kategori))];
+    kategoriler.forEach(kategori => {
+        const buton = document.createElement("button");
+        buton.type = "button";
+        buton.className = "filtre-butonu" + (seciliKategori === kategori ? " secili" : "");
+        buton.textContent = kategori;
+        buton.setAttribute("aria-pressed", seciliKategori === kategori ? "true" : "false");
+        buton.addEventListener("click", () => {
+            seciliKategori = kategori;
+            localStorage.setItem("lastSummerKategori", kategori);
+            kategoriButonlariniOlustur();
+            urunleriGoster();
+        });
+        kategoriFiltreleri.appendChild(buton);
+    });
+}
 function urunleriGoster() {
     if (!menuUrunleri) return;
-
     const arama = urunArama ? urunArama.value.toLocaleLowerCase("tr-TR").trim() : "";
-    const vejetaryenMi = vejetaryenFiltre ? vejetaryenFiltre.checked : false;
-
-    const filtrelenmisUrunler = menu.filter(urun => {
-        const kategoriUygun =
-            seciliKategori === "Tümü" || urun.kategori === seciliKategori;
-
+    const sadeceVejetaryen = !!(vejetaryenFiltre && vejetaryenFiltre.checked);
+    const liste = menu.filter(urun => {
+        const kategoriUygun = seciliKategori === "Tümü" || urun.kategori === seciliKategori;
         const metin = (urun.ad + " " + urun.aciklama).toLocaleLowerCase("tr-TR");
-        const aramaUygun = metin.includes(arama);
-        const vejetaryenUygun = !vejetaryenMi || urun.vejetaryen;
-
-        return kategoriUygun && aramaUygun && vejetaryenUygun;
+        return kategoriUygun && metin.includes(arama) && (!sadeceVejetaryen || urun.vejetaryen);
     });
-
-    menuUrunleri.innerHTML = "";
-
-    if (filtrelenmisUrunler.length === 0) {
+    menuUrunleri.textContent = "";
+    if (!liste.length) {
         const mesaj = document.createElement("p");
         mesaj.textContent = "Aradığınız kriterlere uygun ürün bulunamadı.";
         menuUrunleri.appendChild(mesaj);
     }
-
-    filtrelenmisUrunler.forEach(urun => {
+    liste.forEach(urun => {
         const kart = document.createElement("article");
-        kart.classList.add("menu-kart");
-
+        kart.className = "menu-kart";
         const resim = document.createElement("img");
-        resim.src = urun.gorsel;
-        resim.alt = urun.ad;
-
-        const icerik = document.createElement("div");
-        icerik.classList.add("menu-kart-icerik");
-
-        const baslik = document.createElement("h3");
-        baslik.textContent = urun.ad;
-
-        const aciklama = document.createElement("p");
-        aciklama.textContent = urun.aciklama;
-
-        const fiyat = document.createElement("strong");
-        fiyat.textContent = fiyatGoster(urun.fiyat);
-
-        const ekleButonu = document.createElement("button");
-        ekleButonu.type = "button";
-        ekleButonu.textContent = "Sepete Ekle";
-
+        resim.src = urun.gorsel; resim.alt = urun.ad; resim.loading = "lazy";
+        const icerik = document.createElement("div"); icerik.className = "menu-kart-icerik";
         if (urun.yeni) {
             const etiket = document.createElement("span");
-            etiket.classList.add("yeni-etiket");
-            etiket.textContent = "Yeni";
+            etiket.className = "yeni-etiket"; etiket.textContent = "Yeni";
             icerik.appendChild(etiket);
         }
-
-        ekleButonu.addEventListener("click", () => {
-            const eklendi = sepeteEkle(urun.id);
-
-            sepetUyari.textContent = eklendi
-                ? urun.ad + " sepete eklendi."
-                : "Bir üründen en fazla 10 adet ekleyebilirsiniz.";
-
+        const baslik = document.createElement("h3"); baslik.textContent = urun.ad;
+        const aciklama = document.createElement("p"); aciklama.textContent = urun.aciklama;
+        const fiyat = document.createElement("strong"); fiyat.textContent = fiyatGoster(urun.fiyat);
+        const ekle = document.createElement("button"); ekle.type = "button"; ekle.textContent = "Sepete Ekle";
+        ekle.addEventListener("click", () => {
+            const sonraki = yeniSepet(sepet, urun.id);
+            if (sonraki === sepet) {
+                if (sepetUyari) sepetUyari.textContent = "Bir üründen en fazla 10 adet ekleyebilirsiniz.";
+            } else {
+                sepet = sonraki; sepetiKaydet();
+                if (sepetUyari) sepetUyari.textContent = urun.ad + " sepete eklendi.";
+            }
             sepetiGoster();
-            sepetSayisiniGuncelle();
         });
-
-        icerik.append(baslik, aciklama, fiyat, ekleButonu);
-        kart.append(resim, icerik);
-        menuUrunleri.appendChild(kart);
+        icerik.append(baslik, aciklama, fiyat, ekle);
+        kart.append(resim, icerik); menuUrunleri.appendChild(kart);
     });
-
     if (urunOzeti) {
-        if (filtrelenmisUrunler.length > 0) {
-            const enUcuz = filtrelenmisUrunler.reduce((enDusuk, urun) =>
-                urun.fiyat < enDusuk.fiyat ? urun : enDusuk
-            );
-
-            urunOzeti.textContent =
-                filtrelenmisUrunler.length + " ürün listeleniyor. En uygun fiyatlı ürün: " +
-                enUcuz.ad + " (" + fiyatGoster(enUcuz.fiyat) + ").";
-        } else {
-            urunOzeti.textContent = "Listelenecek ürün bulunamadı.";
-        }
+        const enUcuz = liste.reduce((a, b) => !a || b.fiyat < a.fiyat ? b : a, null);
+        urunOzeti.textContent = enUcuz
+            ? liste.length + " ürün listeleniyor. En uygun fiyatlı ürün: " + enUcuz.ad + " (" + fiyatGoster(enUcuz.fiyat) + ")."
+            : "Listelenecek ürün bulunamadı.";
     }
 }
-
-// Kategori butonlarını çalıştırır.
-if (kategoriFiltreleri) {
-    const kategoriButonlari = kategoriFiltreleri.querySelectorAll("button");
-
-    kategoriButonlari.forEach(buton => {
-        if (buton.textContent.trim() === seciliKategori) {
-            buton.classList.add("secili");
-        }
-
-        buton.addEventListener("click", () => {
-            kategoriButonlari.forEach(item => item.classList.remove("secili"));
-
-            buton.classList.add("secili");
-            seciliKategori = buton.textContent.trim();
-
-            localStorage.setItem("lastSummerKategori", seciliKategori);
-            urunleriGoster();
-        });
-    });
-}
-
-// Sepeti ekranda gösterir.
 function sepetiGoster() {
     if (!sepetUrunleri) return;
-
-    const sepet = sepetiGetir();
-    sepetUrunleri.innerHTML = "";
-
-    let toplamAdet = 0;
-
-    sepet.forEach(sepetUrunu => {
-        const urun = menu.find(item => item.id === sepetUrunu.id);
-
+    sepetUrunleri.textContent = "";
+    sepet.forEach(satir => {
+        const urun = menu.find(item => item.id === satir.id);
         if (!urun) return;
-
-        toplamAdet += sepetUrunu.adet;
-
-        const satir = document.createElement("div");
-        satir.classList.add("sepet-satir");
-
-        const ad = document.createElement("strong");
-        ad.textContent = urun.ad;
-
-        const fiyat = document.createElement("span");
-        fiyat.textContent = fiyatGoster(urun.fiyat * sepetUrunu.adet);
-
-        const kontroller = document.createElement("div");
-        kontroller.classList.add("sepet-kontrol");
-
-        const azalt = document.createElement("button");
-        azalt.type = "button";
-        azalt.textContent = "-";
+        const satirAlani = document.createElement("div"); satirAlani.className = "sepet-satir";
+        const ad = document.createElement("strong"); ad.textContent = urun.ad;
+        const fiyat = document.createElement("span"); fiyat.textContent = fiyatGoster(urun.fiyat * satir.adet);
+        const kontroller = document.createElement("div"); kontroller.className = "sepet-kontrol";
+        const azalt = document.createElement("button"); azalt.type = "button"; azalt.textContent = "−";
         azalt.setAttribute("aria-label", urun.ad + " adedini azalt");
-
-        azalt.addEventListener("click", () => {
-            adetAzalt(urun.id);
-            sepetiGoster();
-            sepetSayisiniGuncelle();
-        });
-
-        const adet = document.createElement("span");
-        adet.textContent = sepetUrunu.adet;
-
-        const artir = document.createElement("button");
-        artir.type = "button";
-        artir.textContent = "+";
+        azalt.addEventListener("click", () => { sepet = yeniAzalt(sepet, urun.id); sepetiKaydet(); sepetiGoster(); });
+        const adet = document.createElement("span"); adet.textContent = satir.adet;
+        const artir = document.createElement("button"); artir.type = "button"; artir.textContent = "+";
         artir.setAttribute("aria-label", urun.ad + " adedini artır");
-
         artir.addEventListener("click", () => {
-            const sonuc = adetArtir(urun.id);
-
-            if (!sonuc && sepetUyari) {
-                sepetUyari.textContent = "Bir üründen en fazla 10 adet alabilirsiniz.";
-            }
-
+            const sonraki = yeniArtir(sepet, urun.id);
+            if (sonraki === sepet && sepetUyari) sepetUyari.textContent = "Bir üründen en fazla 10 adet alabilirsiniz.";
+            else { sepet = sonraki; sepetiKaydet(); }
             sepetiGoster();
-            sepetSayisiniGuncelle();
         });
-
-        const sil = document.createElement("button");
-        sil.type = "button";
-        sil.textContent = "Sil";
-        sil.addEventListener("click", () => {
-            urunuCikar(urun.id);
-            sepetiGoster();
-            sepetSayisiniGuncelle();
-        });
-
+        const sil = document.createElement("button"); sil.type = "button"; sil.textContent = "Sil";
+        sil.addEventListener("click", () => { sepet = yeniCikar(sepet, urun.id); sepetiKaydet(); sepetiGoster(); });
         kontroller.append(azalt, adet, artir, sil);
-        satir.append(ad, fiyat, kontroller);
-        sepetUrunleri.appendChild(satir);
+        satirAlani.append(ad, fiyat, kontroller); sepetUrunleri.appendChild(satirAlani);
     });
-
-    if (sepetAdet) {
-        sepetAdet.textContent = toplamAdet;
+    if (!sepet.length) {
+        const bos = document.createElement("p"); bos.textContent = "Sepetiniz şu anda boş.";
+        sepetUrunleri.appendChild(bos);
     }
-
-    if (sepetTutar) {
-        sepetTutar.textContent = fiyatGoster(sepetToplami(menu));
-    }
-
-    if (sepet.length === 0) {
-        const mesaj = document.createElement("p");
-        mesaj.textContent = "Sepetiniz şu anda boş.";
-        sepetUrunleri.appendChild(mesaj);
-    }
+    const toplam = hesaplaToplam(sepet, menu);
+    if (sepetAdet) sepetAdet.textContent = toplam.adet;
+    if (sepetTutar) sepetTutar.textContent = fiyatGoster(toplam.tutar);
 }
-
-// Sepeti boşaltma butonu
-if (sepetiBosaltButonu) {
-    sepetiBosaltButonu.addEventListener("click", () => {
-        sepetiBosalt();
-        sepetiGoster();
-        sepetSayisiniGuncelle();
-
-        if (sepetUyari) {
-            sepetUyari.textContent = "Sepetiniz temizlendi.";
-        }
-    });
-}
-
-// Arama ve vejetaryen filtresi
-if (urunArama) {
-    urunArama.addEventListener("input", urunleriGoster);
-}
-
-if (vejetaryenFiltre) {
-    vejetaryenFiltre.addEventListener("change", urunleriGoster);
-}
-
-// İlk açılışta çalıştırılır.
+if (sepetiBosaltButonu) sepetiBosaltButonu.addEventListener("click", () => {
+    sepet = []; sepetiKaydet(); sepetiGoster();
+    if (sepetUyari) sepetUyari.textContent = "Sepetiniz temizlendi.";
+});
+if (urunArama) urunArama.addEventListener("input", () => {
+    localStorage.setItem("lastSummerArama", urunArama.value); urunleriGoster();
+});
+if (vejetaryenFiltre) vejetaryenFiltre.addEventListener("change", () => {
+    localStorage.setItem("lastSummerVejetaryen", vejetaryenFiltre.checked); urunleriGoster();
+});
+kategoriButonlariniOlustur();
 urunleriGoster();
 sepetiGoster();
-sepetSayisiniGuncelle();
