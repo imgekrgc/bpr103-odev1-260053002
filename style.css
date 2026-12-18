@@ -9,6 +9,8 @@
     --mavi: #8CB9CE;
     --vurgu: #172D46;
     --kenar: #D8D2CA;
+    --golge: 0 3px 12px #00000010;
+    --odak: #8CB9CE;
 }
 
 .koyu {
@@ -61,7 +63,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid var(--mavi);
+    outline: 2px solid var(--odak);
     outline-offset: 3px;
 }
 
@@ -293,7 +295,7 @@ nav a.aktif {
     border-radius: 9px;
     overflow: hidden;
     text-align: left;
-    box-shadow: 0 3px 12px #00000010;
+    box-shadow: var(--golge);
 }
 
 .urun-karti img {
